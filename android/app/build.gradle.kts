@@ -569,4 +569,7 @@ dependencies {
     androidTestImplementation(libs.junit5.android.test.compose)
     androidTestImplementation(libs.androidx.espresso)
     androidTestImplementation(projects.lib.screenTest)
+
+    // Used in the debug menu
+    debugImplementation(libs.mockk.android)
 }
