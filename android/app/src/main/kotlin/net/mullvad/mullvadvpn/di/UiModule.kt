@@ -64,6 +64,7 @@ import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.AddTimeOnboardingVie
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.GoodToKnowOnboardingViewModel
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.NotificationsOnboardingViewModel
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.ReadyToConnectOnboardingViewModel
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.CustomizeSettingsViewModel
 import net.mullvad.mullvadvpn.feature.problemreport.impl.ReportProblemViewModel
 import net.mullvad.mullvadvpn.feature.problemreport.impl.viewlogs.ViewLogsViewModel
 import net.mullvad.mullvadvpn.feature.redeemvoucher.impl.VoucherDialogViewModel
@@ -432,6 +433,9 @@ val uiModule = module {
             connectionProxy = get(),
             showPasswordManager = params.get(),
         )
+    }
+    viewModel {
+        CustomizeSettingsViewModel()
     }
     viewModel { params ->
         AddTimeOnboardingViewModel(

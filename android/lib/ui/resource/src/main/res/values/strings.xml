@@ -556,6 +556,7 @@
     <string name="multihop_migration_in_app_message_description">Some of your settings have been migrated, please review the changes.</string>
     <string name="click_here_to_read_more">Click here to read more</string>
     <string name="next">Next</string>
+    <string name="previous">Previous</string>
     <string name="next_with_icon">Next %1$s</string>
     <string name="new_multihop_modes_title">New multihop modes</string>
     <string name="new_multihop_modes_first_paragraph">Multihop is now split into three modes: When needed, Always, and Never.\nThis gives you more flexibility with your connection preferences.</string>
@@ -663,4 +664,10 @@
     <string name="up_to_five_devices_explanation">You can have up to 5 devices on one account at a time. Each device gets a name when logged in to help you tell them apart.</string>
     <string name="this_devices_name">This device’s name: <b>%1s</b></string>
     <string name="showing_x_of_x">Showing %d of %d</string>
+    <string name="connected_successfully">Connected successfully!</string>
+    <string name="setup_device_settings_headline">Would you like to set up your device settings?</string>
+    <string name="start">Start</string>
+    <string name="onboarding_local_network_sharing_info">Using a VPN will prevent your device from connecting to other devices on your Wi-Fi/local network. This means you won’t be able to do things like cast your phone to the TV, print, stream media between devices, or use Quick Share.</string>
+    <string name="onboarding_local_network_sharing_info2">If you enable this setting, you’ll be able to do those things again.</string>
+    <string name="onboarding_local_network_sharing_warning">This disables VPN protection on your Wi-Fi/local network. Avoid using it on public or untrusted networks.</string>
 </resources>

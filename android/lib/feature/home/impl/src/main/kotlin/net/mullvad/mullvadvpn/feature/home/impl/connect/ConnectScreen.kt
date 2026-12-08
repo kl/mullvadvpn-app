@@ -96,6 +96,9 @@ import net.mullvad.mullvadvpn.feature.location.api.SelectLocationNavResult
 import net.mullvad.mullvadvpn.feature.multihop.api.MultihopNavKey
 import net.mullvad.mullvadvpn.feature.multihopmigration.api.MultihopMigrationNavKey
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingConnectNavResult
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInitiatePart2NavKey
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInitiatePart2NavResult
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingPart2NavKey
 import net.mullvad.mullvadvpn.feature.serveripoverride.api.ServerIpOverrideNavKey
 import net.mullvad.mullvadvpn.feature.settings.api.SettingsNavKey
 import net.mullvad.mullvadvpn.feature.splittunneling.api.SplitTunnelingNavKey
@@ -309,6 +312,10 @@ fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilitySco
                     connectViewModel.setHasShownNotificationPrompt()
                 }
             }
+
+            ConnectViewModel.UiSideEffect.StartOnboardingPart2 -> {
+                navigator.navigate(OnboardingInitiatePart2NavKey)
+            }
         }
     }
 
@@ -320,6 +327,10 @@ fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilitySco
 
     LocalResultStore.current.consumeResult<OnboardingConnectNavResult> {
         connectViewModel.onConnectClick()
+    }
+
+    LocalResultStore.current.consumeResult< OnboardingInitiatePart2NavResult> {
+        navigator.navigate(OnboardingPart2NavKey)
     }
 
     CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides animatedVisibilityScope) {

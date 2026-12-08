@@ -7,6 +7,14 @@ import net.mullvad.mullvadvpn.core.NavResult
 
 @Parcelize data class OnboardingNavKey(val step: OnboardingStep) : NavKey2
 
+@Parcelize data object OnboardingInitiatePart2NavKey : NavKey2
+
+@Parcelize data object OnboardingPart2NavKey : NavKey2
+
+@Parcelize data object OnboardingConnectNavResult : NavResult
+
+@Parcelize data object OnboardingInitiatePart2NavResult : NavResult
+
 @Parcelize
 sealed interface OnboardingStep : Parcelable {
     data object AddTime : OnboardingStep
@@ -22,5 +30,3 @@ sealed interface GoodToKnowStep : OnboardingStep {
 
     data object GoodToKnow2 : GoodToKnowStep
 }
-
-@Parcelize data object OnboardingConnectNavResult : NavResult

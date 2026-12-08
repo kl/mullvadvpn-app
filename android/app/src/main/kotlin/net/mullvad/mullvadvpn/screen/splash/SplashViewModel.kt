@@ -52,7 +52,7 @@ class SplashViewModel(
             OnboardingCheckpoint.NOT_STARTED -> {
                 // Being logged in on the splash screen and not having started onboarding means this
                 // is not a new installation of the app, so skip onboarding all together.
-                preferencesRepository.setOnboardingCheckpoint(OnboardingCheckpoint.COMPLETED)
+                preferencesRepository.setOnboardingCheckpoint(OnboardingCheckpoint.PART_1_COMPLETED)
                 getLoggedInStartDestination()
             }
 

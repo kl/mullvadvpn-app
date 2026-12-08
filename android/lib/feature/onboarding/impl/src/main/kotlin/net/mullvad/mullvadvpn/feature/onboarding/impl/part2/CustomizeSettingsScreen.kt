@@ -1,0 +1,269 @@
+package net.mullvad.mullvadvpn.feature.onboarding.impl.part2
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.dropUnlessResumed
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import kotlinx.coroutines.launch
+import net.mullvad.mullvadvpn.core.Navigator
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.BackIconType
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingBottomBar
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingScaffold
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.LocalNetworkingSharingPage
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.PreferredSettingsPage
+import net.mullvad.mullvadvpn.lib.ui.component.CustomCarousel
+import net.mullvad.mullvadvpn.lib.ui.component.PageIndicator
+import net.mullvad.mullvadvpn.lib.ui.designsystem.PrimaryButton
+import net.mullvad.mullvadvpn.lib.ui.designsystem.PrimaryOutlinedButton
+import net.mullvad.mullvadvpn.lib.ui.resource.R
+import net.mullvad.mullvadvpn.lib.ui.theme.AppTheme
+import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
+import org.koin.androidx.compose.koinViewModel
+
+@Preview
+@Composable
+private fun PreviewCustomizeSettingsScreen() {
+    AppTheme {
+        CustomizeSettingsScreen(
+            onDismissClick = {},
+            onNextClick = {},
+            onPreviousClick = {},
+            onApplySettingsClick = {},
+            onPrivacyPolicySelected = {},
+        )
+    }
+}
+
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun CustomizeSettings(navigator: Navigator) {
+    val vm: CustomizeSettingsViewModel = koinViewModel()
+
+    CustomizeSettingsScreen(
+        onDismissClick = dropUnlessResumed { navigator.goBack() },
+        onNextClick = dropUnlessResumed {},
+        onPreviousClick = dropUnlessResumed {},
+        onApplySettingsClick = dropUnlessResumed {},
+        onPrivacyPolicySelected = vm::onPrivacyPolicySelected,
+    )
+}
+
+@Composable
+fun CustomizeSettingsScreen(
+    onDismissClick: () -> Unit,
+    onNextClick: () -> Unit,
+    onPreviousClick: () -> Unit,
+    onApplySettingsClick: () -> Unit,
+    onPrivacyPolicySelected: (PrivacyPolicy) -> Unit,
+) {
+    val pagerState = rememberPagerState(pageCount = { 2 })
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
+    OnboardingScaffold(
+        backIcon = BackIconType.Cross,
+        scrollEnabled = false,
+        topMargin = null,
+        onBackClick = onDismissClick,
+        bottomBar = {
+            OnboardingBottomBar {
+                PageIndicator(
+                    modifier = Modifier.fillMaxWidth(),
+                    pagerState = pagerState,
+                    isFocused = isFocused,
+                )
+                NavigationButtons2(
+                    pagerState = pagerState, onApplyClick = {})
+            }
+        },
+    ) {
+        CustomCarousel(
+            modifier = Modifier.fillMaxSize(),
+            interactionSource = interactionSource,
+            pagerState = pagerState,
+            pages =
+                listOf(
+                    @Composable {
+                        PreferredSettingsPage(onPrivacyPolicySelected = onPrivacyPolicySelected)
+                    },
+                    @Composable {
+                        LocalNetworkingSharingPage()
+                    },
+                ),
+        )
+    }
+}
+
+@Composable
+fun NavigationButtons(pagerState: PagerState, onApplyClick: () -> Unit) {
+    val currentPage = pagerState.currentPage
+    val scope = rememberCoroutineScope()
+
+    val nextButton: @Composable RowScope.() -> Unit = {
+        PrimaryButton(
+            modifier = Modifier.weight(1f),
+            onClick = { scope.launch { pagerState.animateScrollToPage(currentPage + 1) } },
+            text = AnnotatedString(stringResource(id = R.string.next)),
+        )
+    }
+
+    val previousButton: @Composable RowScope.() -> Unit = {
+        PrimaryOutlinedButton(
+            modifier = Modifier.weight(1f),
+            onClick = { scope.launch { pagerState.animateScrollToPage(currentPage - 1) } },
+            text = AnnotatedString(stringResource(id = R.string.previous)),
+        )
+    }
+
+    val applyButton: @Composable RowScope.() -> Unit = {
+        PrimaryButton(
+            modifier = Modifier.weight(1f),
+            onClick = onApplyClick,
+            text = AnnotatedString(stringResource(id = R.string.apply)),
+        )
+    }
+
+    val spacer = @Composable { Spacer(Modifier.width(Dimens.smallPadding)) }
+
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        when (currentPage) {
+            0 -> nextButton()
+
+            pagerState.pageCount - 1 -> {
+                if (isRtl) {
+                    applyButton()
+                    spacer()
+                    previousButton()
+                } else {
+                    previousButton()
+                    spacer()
+                    applyButton()
+                }
+            }
+
+            else -> {
+                if (isRtl) {
+                    nextButton()
+                    spacer()
+                    previousButton()
+                } else {
+                    previousButton()
+                    spacer()
+                    nextButton()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NavigationButtons2(
+    pagerState: PagerState,
+    onApplyClick: () -> Unit,
+) {
+    val currentPage = pagerState.currentPage
+    val scope = rememberCoroutineScope()
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    val previousButton: @Composable RowScope.() -> Unit = {
+        PrimaryOutlinedButton(
+            modifier = Modifier.weight(1f),
+            onClick = {
+                scope.launch {
+                    pagerState.animateScrollToPage(currentPage - 1)
+                }
+            },
+            text = AnnotatedString(stringResource(R.string.previous)),
+        )
+    }
+
+    val nextButton: @Composable RowScope.() -> Unit = {
+        PrimaryButton(
+            modifier = Modifier.weight(1f),
+            onClick = {
+                scope.launch {
+                    pagerState.animateScrollToPage(currentPage + 1)
+                }
+            },
+            text = AnnotatedString(stringResource(R.string.next)),
+        )
+    }
+
+    val applyButton: @Composable RowScope.() -> Unit = {
+        PrimaryButton(
+            modifier = Modifier.weight(1f),
+            onClick = onApplyClick,
+            text = AnnotatedString(stringResource(R.string.apply)),
+        )
+    }
+
+    AnimatedContent(
+        targetState = currentPage,
+        transitionSpec = {
+            fadeIn(tween(NavigationButtonFadeMillis)) togetherWith
+                fadeOut(tween(NavigationButtonFadeMillis))
+        },
+        label = "NavigationButtons",
+    ) { page ->
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            when (page) {
+                0 -> nextButton()
+
+                pagerState.pageCount - 1 -> {
+                    if (isRtl) {
+                        applyButton()
+                        Spacer(Modifier.width(Dimens.smallPadding))
+                        previousButton()
+                    } else {
+                        previousButton()
+                        Spacer(Modifier.width(Dimens.smallPadding))
+                        applyButton()
+                    }
+                }
+
+                else -> {
+                    if (isRtl) {
+                        nextButton()
+                        Spacer(Modifier.width(Dimens.smallPadding))
+                        previousButton()
+                    } else {
+                        previousButton()
+                        Spacer(Modifier.width(Dimens.smallPadding))
+                        nextButton()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private const val NavigationButtonFadeMillis = 200

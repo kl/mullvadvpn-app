@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
@@ -33,19 +34,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import net.mullvad.mullvadvpn.lib.ui.component.ScaffoldWithSmallTopBar
 import net.mullvad.mullvadvpn.lib.ui.component.button.NavigateBackIconButton
+import net.mullvad.mullvadvpn.lib.ui.component.button.NavigateCloseIconButton
 import net.mullvad.mullvadvpn.lib.ui.resource.R
 import net.mullvad.mullvadvpn.lib.ui.tag.ONBOARDING_SCREEN_TEST_TAG
 import net.mullvad.mullvadvpn.lib.ui.tag.ONBOARDING_SKIP_BUTTON_TEST_TAG
 import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
+import net.mullvad.mullvadvpn.lib.ui.util.applyIf
+
+enum class BackIconType {
+    Arrow,
+    Cross,
+}
 
 @Composable
 fun OnboardingScaffold(
     modifier: Modifier = Modifier,
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(Dimens.verticalSpace),
+    backIcon: BackIconType = BackIconType.Arrow,
     onBackClick: (() -> Unit)? = null,
     onSkipClick: (() -> Unit)? = null,
+    scrollEnabled: Boolean = true,
+    topMargin: Dp? = Dimens.screenTopMargin,
     bottomBar: @Composable () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -53,7 +65,12 @@ fun OnboardingScaffold(
         appBarTitle = "",
         modifier = modifier.testTag(ONBOARDING_SCREEN_TEST_TAG),
         navigationIcon = {
-            if (onBackClick != null) NavigateBackIconButton(onNavigateBack = onBackClick)
+            if (onBackClick != null) {
+                when (backIcon) {
+                    BackIconType.Arrow -> NavigateBackIconButton(onNavigateBack = onBackClick)
+                    BackIconType.Cross -> NavigateCloseIconButton(onNavigateClose = onBackClick)
+                }
+            }
         },
         actions = {
             if (onSkipClick != null) {
@@ -74,14 +91,15 @@ fun OnboardingScaffold(
         Column(
             modifier =
                 scaffoldModifier
-                    .verticalScroll(rememberScrollState())
+                    .fillMaxSize()
+                    .applyIf(scrollEnabled) { verticalScroll(rememberScrollState()) }
                     .padding(
                         horizontal = Dimens.sideMarginNew,
                     ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = verticalArrangement,
         ) {
-            Spacer(Modifier.height(Dimens.screenTopMargin))
+            if (topMargin != null) Spacer(Modifier.height(topMargin))
             content()
         }
     }

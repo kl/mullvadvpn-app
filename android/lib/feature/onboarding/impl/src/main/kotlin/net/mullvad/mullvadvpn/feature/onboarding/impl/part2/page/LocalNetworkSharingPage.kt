@@ -1,0 +1,82 @@
+package net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import net.mullvad.mullvadvpn.feature.onboarding.impl.R
+import net.mullvad.mullvadvpn.lib.ui.component.annotatedStringResource
+import net.mullvad.mullvadvpn.lib.ui.component.text.FirstBaselineAlignedIconAndText
+import net.mullvad.mullvadvpn.lib.ui.component.text.ScreenDescription
+import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
+
+@Composable
+fun LocalNetworkingSharingPage() {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+
+        //        var goodPrivacySelected by rememberSaveable { mutableStateOf(true) }
+
+        Column(
+            modifier = Modifier.background(MaterialTheme.colorScheme.background).selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(Dimens.mediumPadding),
+        ) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Local network sharing",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
+            )
+
+            Image(
+                contentScale = ContentScale.FillWidth,
+                modifier =
+                    Modifier.widthIn(max = Dimens.settingsDetailsImageMaxWidth)
+                        .fillMaxWidth()
+                        .align(Alignment.CenterHorizontally),
+                painter = painterResource(id = R.drawable.local_network_sharing_illustration),
+                contentDescription = stringResource(R.string.local_network_sharing),
+            )
+
+            ScreenDescription(
+                text =
+                    buildAnnotatedString {
+                        appendLine(annotatedStringResource(R.string.onboarding_local_network_sharing_info))
+                        appendLine()
+                        append(annotatedStringResource(R.string.onboarding_local_network_sharing_info2))
+                    },
+            )
+
+            FirstBaselineAlignedIconAndText(
+                text = stringResource(R.string.onboarding_local_network_sharing_warning),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                icon = Icons.Outlined.Info,
+                iconSize = Dimens.smallishIconSize,
+                iconToTextPadding = Dimens.smallSpacer,
+                shiftIconDown = true,
+            )
+        }
+    }
+}
