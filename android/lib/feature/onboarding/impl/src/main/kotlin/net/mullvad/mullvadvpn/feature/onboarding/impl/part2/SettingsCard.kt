@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import net.mullvad.mullvadvpn.lib.ui.component.CheckboxConfirmation
 import net.mullvad.mullvadvpn.lib.ui.designsystem.Checkbox
 import net.mullvad.mullvadvpn.lib.ui.theme.AppTheme
 import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
@@ -374,8 +373,8 @@ private fun SelectionIndicator(
         )
 
     Box(
-        modifier = modifier.size(IndicatorSize)
-            .applyIf(!isCheckbox) {
+        modifier =
+            modifier.size(IndicatorSize).applyIf(!isCheckbox) {
                 border(IndicatorBorderWidth, color, CircleShape)
             },
         contentAlignment = Alignment.Center,

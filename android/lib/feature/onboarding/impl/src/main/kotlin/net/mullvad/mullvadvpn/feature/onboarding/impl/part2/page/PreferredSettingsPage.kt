@@ -18,8 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.PrivacyPolicy
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.ExpandableSettingsCard
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.PrivacyPolicy
 import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
 
 @Composable
@@ -28,13 +28,10 @@ fun PreferredSettingsPage(onPrivacyPolicySelected: (PrivacyPolicy) -> Unit) {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
         var goodPrivacySelected by rememberSaveable { mutableStateOf(true) }
 
         Column(
-            modifier =
-                Modifier.background(MaterialTheme.colorScheme.background)
-                    .selectableGroup(),
+            modifier = Modifier.background(MaterialTheme.colorScheme.background).selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(Dimens.mediumPadding),
         ) {
             Text(
@@ -42,7 +39,7 @@ fun PreferredSettingsPage(onPrivacyPolicySelected: (PrivacyPolicy) -> Unit) {
                 text = "What settings do you prefer?",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
             ExpandableSettingsCard(
                 title = "Good privacy,\ngood performance",

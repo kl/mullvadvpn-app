@@ -33,8 +33,12 @@ import net.mullvad.mullvadvpn.core.Navigator
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.BackIconType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingBottomBar
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingScaffold
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.ContentBlockersPage
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.DaitaPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.LocalNetworkingSharingPage
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.MultihopPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.PreferredSettingsPage
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.YourSetupPage
 import net.mullvad.mullvadvpn.lib.ui.component.CustomCarousel
 import net.mullvad.mullvadvpn.lib.ui.component.PageIndicator
 import net.mullvad.mullvadvpn.lib.ui.designsystem.PrimaryButton
@@ -80,7 +84,29 @@ fun CustomizeSettingsScreen(
     onApplySettingsClick: () -> Unit,
     onPrivacyPolicySelected: (PrivacyPolicy) -> Unit,
 ) {
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val pages =
+    listOf(
+        @Composable {
+            PreferredSettingsPage(onPrivacyPolicySelected = onPrivacyPolicySelected)
+        },
+        @Composable {
+            LocalNetworkingSharingPage()
+        },
+        @Composable {
+            ContentBlockersPage()
+        },
+        @Composable {
+            DaitaPage()
+        },
+        @Composable {
+            MultihopPage()
+        },
+        @Composable {
+            YourSetupPage()
+        },
+    )
+
+    val pagerState = rememberPagerState(pageCount = { pages.size })
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
@@ -97,7 +123,9 @@ fun CustomizeSettingsScreen(
                     isFocused = isFocused,
                 )
                 NavigationButtons2(
-                    pagerState = pagerState, onApplyClick = {})
+                    pagerState = pagerState,
+                    onApplyClick = {},
+                )
             }
         },
     ) {
@@ -105,15 +133,7 @@ fun CustomizeSettingsScreen(
             modifier = Modifier.fillMaxSize(),
             interactionSource = interactionSource,
             pagerState = pagerState,
-            pages =
-                listOf(
-                    @Composable {
-                        PreferredSettingsPage(onPrivacyPolicySelected = onPrivacyPolicySelected)
-                    },
-                    @Composable {
-                        LocalNetworkingSharingPage()
-                    },
-                ),
+            pages = pages,
         )
     }
 }

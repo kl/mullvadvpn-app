@@ -47,7 +47,7 @@ fun LocalNetworkingSharingPage() {
                 text = "Local network sharing",
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
 
             Image(
@@ -63,9 +63,15 @@ fun LocalNetworkingSharingPage() {
             ScreenDescription(
                 text =
                     buildAnnotatedString {
-                        appendLine(annotatedStringResource(R.string.onboarding_local_network_sharing_info))
+                        appendLine(
+                            annotatedStringResource(R.string.onboarding_local_network_sharing_info),
+                        )
                         appendLine()
-                        append(annotatedStringResource(R.string.onboarding_local_network_sharing_info2))
+                        append(
+                            annotatedStringResource(
+                                R.string.onboarding_local_network_sharing_info2,
+                            ),
+                        )
                     },
             )
 

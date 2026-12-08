@@ -11,7 +11,7 @@ import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.CustomizeSettings
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.OnboardingPart2BottomSheet
 
 fun EntryProviderScope<NavKey2>.onboardingPart2Entry(navigator: Navigator) {
-    entry< OnboardingPart2NavKey>(
+    entry<OnboardingPart2NavKey>(
         metadata = slideInHorizontalTransition(),
     ) {
         CustomizeSettings(navigator = navigator)
