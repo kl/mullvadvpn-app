@@ -23,9 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingBodyText
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingIllustration
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingTitleText
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.ContentBlocker
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.OneRowSettingsCard
 import net.mullvad.mullvadvpn.lib.ui.component.text.FirstBaselineAlignedIconAndText
 import net.mullvad.mullvadvpn.lib.ui.resource.R
@@ -48,26 +50,20 @@ private fun PreviewContentBlockersPage() {
                             selectedBlockers + blocker
                         }
                 },
+                onInfoClick = {},
             )
         }
     }
 }
 
-enum class ContentBlocker(@StringRes val titleRes: Int) {
-    Ads(R.string.block_ads_title),
-    Trackers(R.string.block_trackers_title),
-    Malware(R.string.block_malware_title),
-    Gambling(R.string.block_gambling_title),
-    AdultContent(R.string.block_adult_content_title),
-    SocialMedia(R.string.block_social_media_title),
-}
+
 
 @Composable
 fun ContentBlockersPage(
     modifier: Modifier = Modifier,
-    selectedBlockers: Set<ContentBlocker> = ContentBlocker.entries.toSet(),
+    selectedBlockers: Set<ContentBlocker>,
     onBlockerClick: (ContentBlocker) -> Unit = {},
-    onBlockerInfoClick: (ContentBlocker) -> Unit = {},
+    onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
     Column(
         modifier =
@@ -102,7 +98,7 @@ fun ContentBlockersPage(
                     title = stringResource(blocker.titleRes),
                     selected = blocker in selectedBlockers,
                     isCheckbox = true,
-                    onInfoClick = { onBlockerInfoClick(blocker) },
+                    onInfoClick = { onInfoClick(blocker.infoType) },
                     onClick = { onBlockerClick(blocker) },
                 )
             }

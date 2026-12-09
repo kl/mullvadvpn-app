@@ -36,8 +36,6 @@ fun LocalNetworkingSharingPage() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-        //        var goodPrivacySelected by rememberSaveable { mutableStateOf(true) }
-
         Column(
             modifier = Modifier.background(MaterialTheme.colorScheme.background).selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(Dimens.mediumPadding),

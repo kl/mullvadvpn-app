@@ -11,6 +11,8 @@ import net.mullvad.mullvadvpn.core.NavResult
 
 @Parcelize data object OnboardingPart2NavKey : NavKey2
 
+@Parcelize data class OnboardingInfoNavKey(val infoType: OnboardingInfoType) : NavKey2
+
 @Parcelize data object OnboardingConnectNavResult : NavResult
 
 @Parcelize data object OnboardingInitiatePart2NavResult : NavResult
@@ -29,4 +31,17 @@ sealed interface GoodToKnowStep : OnboardingStep {
     data object GoodToKnow1 : GoodToKnowStep
 
     data object GoodToKnow2 : GoodToKnowStep
+}
+
+@Parcelize
+enum class OnboardingInfoType: Parcelable {
+    GoodPrivacyGoodPerf,
+    BetterPrivacyLowerPerf,
+    WhenNeededMultihop,
+    Ads,
+    Trackers,
+    Malware,
+    Gambling,
+    AdultContent,
+    SocialMedia,
 }

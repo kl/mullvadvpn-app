@@ -16,13 +16,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingBodyText
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingIllustration
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingTitleText
@@ -32,12 +31,41 @@ import net.mullvad.mullvadvpn.lib.ui.resource.R
 import net.mullvad.mullvadvpn.lib.ui.theme.AppTheme
 import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
 
+@Preview(name = "DAITA enabled")
+@Composable
+private fun PreviewDaitaPageEnabled() {
+    AppTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            DaitaPage(
+                enabled = true,
+                onEnabledChange = {},
+                onInfoClick = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "DAITA disabled")
+@Composable
+private fun PreviewDaitaPageDisabled() {
+    AppTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            DaitaPage(
+                enabled = false,
+                onEnabledChange = {},
+                onInfoClick = {},
+            )
+        }
+    }
+}
+
 @Composable
 fun DaitaPage(
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
+    enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit = {},
     onLearnMoreClick: () -> Unit = {},
+    onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
     Column(
         modifier =
@@ -90,27 +118,6 @@ fun DaitaPage(
                 selected = !enabled,
                 onClick = { onEnabledChange(false) },
             )
-        }
-    }
-}
-
-@Preview(name = "DAITA enabled")
-@Composable
-private fun PreviewDaitaPageEnabled() {
-    AppTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            var enabled by remember { mutableStateOf(true) }
-            DaitaPage(enabled = enabled, onEnabledChange = { enabled = it })
-        }
-    }
-}
-
-@Preview(name = "DAITA disabled")
-@Composable
-private fun PreviewDaitaPageDisabled() {
-    AppTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            DaitaPage(enabled = false)
         }
     }
 }

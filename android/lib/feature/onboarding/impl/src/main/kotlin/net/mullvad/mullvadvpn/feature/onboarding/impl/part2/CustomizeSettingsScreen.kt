@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,14 +23,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import kotlinx.coroutines.launch
 import net.mullvad.mullvadvpn.core.Navigator
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoNavKey
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.BackIconType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingBottomBar
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingScaffold
@@ -39,6 +43,10 @@ import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.LocalNetworking
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.MultihopPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.PreferredSettingsPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.YourSetupPage
+import net.mullvad.mullvadvpn.lib.common.compose.CollectSideEffectWithLifecycle
+import net.mullvad.mullvadvpn.lib.common.compose.dropUnlessResumed
+import net.mullvad.mullvadvpn.lib.common.compose.showSnackbarImmediately
+import net.mullvad.mullvadvpn.lib.model.MultihopMode
 import net.mullvad.mullvadvpn.lib.ui.component.CustomCarousel
 import net.mullvad.mullvadvpn.lib.ui.component.PageIndicator
 import net.mullvad.mullvadvpn.lib.ui.designsystem.PrimaryButton
@@ -53,58 +61,106 @@ import org.koin.androidx.compose.koinViewModel
 private fun PreviewCustomizeSettingsScreen() {
     AppTheme {
         CustomizeSettingsScreen(
+            state = CustomizeSettingsUiState(),
             onDismissClick = {},
-            onNextClick = {},
-            onPreviousClick = {},
             onApplySettingsClick = {},
+            onSelectMultihopMode = {},
             onPrivacyPolicySelected = {},
+            onInfoClick = {},
+            onContentBlockerClick = {},
+            onDaitaEnabledChange = {},
         )
     }
 }
 
-@OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun CustomizeSettings(navigator: Navigator) {
     val vm: CustomizeSettingsViewModel = koinViewModel()
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+
+    CollectSideEffectWithLifecycle(vm.uiSideEffect) {
+        when (it) {
+            CustomizeSettingsSideEffect.CloseScreen -> navigator.goBack()
+            CustomizeSettingsSideEffect.ShowToast.FailedToApplySettings ->
+                launch {
+                    snackbarHostState.showSnackbarImmediately(
+                        message = resources.getString(R.string.onboarding_failed_to_save_settings),
+                    )
+                }
+        }
+    }
 
     CustomizeSettingsScreen(
+        state = state,
         onDismissClick = dropUnlessResumed { navigator.goBack() },
-        onNextClick = dropUnlessResumed {},
-        onPreviousClick = dropUnlessResumed {},
-        onApplySettingsClick = dropUnlessResumed {},
+        onApplySettingsClick = dropUnlessResumed {
+            vm.onApplySettings()
+        },
         onPrivacyPolicySelected = vm::onPrivacyPolicySelected,
+        onDaitaEnabledChange = vm::onDaitaEnabledChange,
+        onSelectMultihopMode = vm::onSelectMultihopMode,
+        onContentBlockerClick = vm::onUpdateContentBlocker,
+        onInfoClick =
+            dropUnlessResumed { infoType ->
+                navigator.navigate(OnboardingInfoNavKey(infoType = infoType))
+            },
     )
 }
 
 @Composable
 fun CustomizeSettingsScreen(
+    state: CustomizeSettingsUiState,
     onDismissClick: () -> Unit,
-    onNextClick: () -> Unit,
-    onPreviousClick: () -> Unit,
     onApplySettingsClick: () -> Unit,
+    onSelectMultihopMode: (MultihopMode) -> Unit,
     onPrivacyPolicySelected: (PrivacyPolicy) -> Unit,
+    onDaitaEnabledChange: (Boolean) -> Unit,
+    onContentBlockerClick: (ContentBlocker) -> Unit,
+    onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
     val pages =
-    listOf(
-        @Composable {
-            PreferredSettingsPage(onPrivacyPolicySelected = onPrivacyPolicySelected)
-        },
-        @Composable {
-            LocalNetworkingSharingPage()
-        },
-        @Composable {
-            ContentBlockersPage()
-        },
-        @Composable {
-            DaitaPage()
-        },
-        @Composable {
-            MultihopPage()
-        },
-        @Composable {
-            YourSetupPage()
-        },
-    )
+        listOf(
+            @Composable {
+                PreferredSettingsPage(
+                    privacyPolicy = state.privacyPolicy,
+                    onPrivacyPolicySelected = onPrivacyPolicySelected,
+                    onInfoClick = onInfoClick,
+                )
+            },
+            @Composable {
+                LocalNetworkingSharingPage()
+            },
+            @Composable {
+                ContentBlockersPage(
+                    onInfoClick = onInfoClick,
+                    onBlockerClick = onContentBlockerClick,
+                    selectedBlockers = state.contentBlockers,
+                )
+            },
+            @Composable {
+                DaitaPage(
+                    onInfoClick = onInfoClick,
+                    enabled = state.diataEnabled,
+                    onEnabledChange = onDaitaEnabledChange,
+                )
+            },
+            @Composable {
+                MultihopPage(
+                    onSelectMultihopMode = onSelectMultihopMode,
+                    onInfoClick = onInfoClick,
+                )
+            },
+            @Composable {
+                YourSetupPage(
+                    onInfoClick = onInfoClick,
+                    contentBlockers = state.contentBlockers,
+                    daitaEnabled = state.diataEnabled,
+                    multihopMode = state.multihopMode,
+                )
+            },
+        )
 
     val pagerState = rememberPagerState(pageCount = { pages.size })
     val interactionSource = remember { MutableInteractionSource() }
@@ -122,9 +178,9 @@ fun CustomizeSettingsScreen(
                     pagerState = pagerState,
                     isFocused = isFocused,
                 )
-                NavigationButtons2(
+                NavigationButtons(
                     pagerState = pagerState,
-                    onApplyClick = {},
+                    onApplyClick = onApplySettingsClick,
                 )
             }
         },
@@ -139,71 +195,7 @@ fun CustomizeSettingsScreen(
 }
 
 @Composable
-fun NavigationButtons(pagerState: PagerState, onApplyClick: () -> Unit) {
-    val currentPage = pagerState.currentPage
-    val scope = rememberCoroutineScope()
-
-    val nextButton: @Composable RowScope.() -> Unit = {
-        PrimaryButton(
-            modifier = Modifier.weight(1f),
-            onClick = { scope.launch { pagerState.animateScrollToPage(currentPage + 1) } },
-            text = AnnotatedString(stringResource(id = R.string.next)),
-        )
-    }
-
-    val previousButton: @Composable RowScope.() -> Unit = {
-        PrimaryOutlinedButton(
-            modifier = Modifier.weight(1f),
-            onClick = { scope.launch { pagerState.animateScrollToPage(currentPage - 1) } },
-            text = AnnotatedString(stringResource(id = R.string.previous)),
-        )
-    }
-
-    val applyButton: @Composable RowScope.() -> Unit = {
-        PrimaryButton(
-            modifier = Modifier.weight(1f),
-            onClick = onApplyClick,
-            text = AnnotatedString(stringResource(id = R.string.apply)),
-        )
-    }
-
-    val spacer = @Composable { Spacer(Modifier.width(Dimens.smallPadding)) }
-
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-
-    Row(modifier = Modifier.fillMaxWidth()) {
-        when (currentPage) {
-            0 -> nextButton()
-
-            pagerState.pageCount - 1 -> {
-                if (isRtl) {
-                    applyButton()
-                    spacer()
-                    previousButton()
-                } else {
-                    previousButton()
-                    spacer()
-                    applyButton()
-                }
-            }
-
-            else -> {
-                if (isRtl) {
-                    nextButton()
-                    spacer()
-                    previousButton()
-                } else {
-                    previousButton()
-                    spacer()
-                    nextButton()
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun NavigationButtons2(
+fun NavigationButtons(
     pagerState: PagerState,
     onApplyClick: () -> Unit,
 ) {
@@ -243,13 +235,18 @@ fun NavigationButtons2(
         )
     }
 
+    val fadeTime =
+        if (currentPage == 0) {
+            NavigationButtonFadeMillis
+        } else {
+            0
+        }
+
     AnimatedContent(
         targetState = currentPage,
         transitionSpec = {
-            fadeIn(tween(NavigationButtonFadeMillis)) togetherWith
-                fadeOut(tween(NavigationButtonFadeMillis))
+            fadeIn(tween(fadeTime)) togetherWith fadeOut(tween(fadeTime))
         },
-        label = "NavigationButtons",
     ) { page ->
         Row(
             modifier = Modifier.fillMaxWidth(),

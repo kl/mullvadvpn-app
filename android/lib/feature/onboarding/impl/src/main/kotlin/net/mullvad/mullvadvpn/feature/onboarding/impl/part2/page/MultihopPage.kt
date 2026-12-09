@@ -15,29 +15,45 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingBodyText
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingIllustration
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingTitleText
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.ExpandableSettingsCard
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.OneRowSettingsCard
+import net.mullvad.mullvadvpn.lib.model.MultihopMode
 import net.mullvad.mullvadvpn.lib.ui.component.text.FirstBaselineAlignedIconAndText
 import net.mullvad.mullvadvpn.lib.ui.resource.R
 import net.mullvad.mullvadvpn.lib.ui.theme.AppTheme
 import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
 
+@Preview
+@Composable
+private fun PreviewMultihopPageWhenNeeded() {
+    AppTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            MultihopPage(
+                onInfoClick = {},
+                onSelectMultihopMode = {},
+            )
+        }
+    }
+}
+
 @Composable
 fun MultihopPage(
     modifier: Modifier = Modifier,
-    always: Boolean = true,
-    onAlwaysChange: (Boolean) -> Unit = {},
-    onWhenNeededInfoClick: () -> Unit = {},
+    onSelectMultihopMode: (MultihopMode) -> Unit,
+    onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
+    var mode by rememberSaveable { mutableStateOf(MultihopMode.WHEN_NEEDED) }
+
     Column(
         modifier =
             modifier
@@ -71,37 +87,22 @@ fun MultihopPage(
             OneRowSettingsCard(
                 title = stringResource(R.string.always),
                 badge = "Better privacy",
-                selected = always,
-                onClick = { onAlwaysChange(true) },
+                selected = mode == MultihopMode.ALWAYS,
+                onClick = {
+                    mode = MultihopMode.ALWAYS
+                    onSelectMultihopMode(mode)
+                },
             )
             ExpandableSettingsCard(
                 title = stringResource(R.string.when_needed),
                 badge = "Better performance",
-                selected = !always,
-                onInfoClick = onWhenNeededInfoClick,
-                onClick = { onAlwaysChange(false) },
+                selected = mode == MultihopMode.WHEN_NEEDED,
+                onInfoClick = { onInfoClick(OnboardingInfoType.WhenNeededMultihop) },
+                onClick = {
+                    mode = MultihopMode.WHEN_NEEDED
+                    onSelectMultihopMode(mode)
+                },
             )
-        }
-    }
-}
-
-@Preview(name = "Multihop always")
-@Composable
-private fun PreviewMultihopPageAlways() {
-    AppTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            var always by remember { mutableStateOf(true) }
-            MultihopPage(always = always, onAlwaysChange = { always = it })
-        }
-    }
-}
-
-@Preview(name = "Multihop when needed")
-@Composable
-private fun PreviewMultihopPageWhenNeeded() {
-    AppTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            MultihopPage(always = false)
         }
     }
 }

@@ -435,7 +435,10 @@ val uiModule = module {
         )
     }
     viewModel {
-        CustomizeSettingsViewModel()
+        CustomizeSettingsViewModel(
+            settingsRepository = get(),
+            wireguardConstraintsRepository = get(),
+        )
     }
     viewModel { params ->
         AddTimeOnboardingViewModel(

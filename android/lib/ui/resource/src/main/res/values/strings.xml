@@ -127,6 +127,8 @@
     <string name="split_tunneling_description">Lets you select apps that should access the Internet directly without going through the VPN tunnel.</string>
     <string name="split_tunneling_description_warning">Attention: If \"Block connections without VPN\" is enabled, split apps will not have Internet. Always keep in mind that split tunneling is a privacy risk.</string>
     <string name="enable">Enable</string>
+    <string name="enabled">Enabled</string>
+    <string name="disabled">Disabled</string>
     <string name="enable_custom_dns">Use custom DNS server</string>
     <string name="add_a_server">Add a server</string>
     <string name="confirm_local_dns">The local DNS server will not work unless you enable \"Local Network Sharing\" under VPN settings.</string>
@@ -670,4 +672,5 @@
     <string name="onboarding_local_network_sharing_info">Using a VPN will prevent your device from connecting to other devices on your Wi-Fi/local network. This means you won’t be able to do things like cast your phone to the TV, print, stream media between devices, or use Quick Share.</string>
     <string name="onboarding_local_network_sharing_info2">If you enable this setting, you’ll be able to do those things again.</string>
     <string name="onboarding_local_network_sharing_warning">This disables VPN protection on your Wi-Fi/local network. Avoid using it on public or untrusted networks.</string>
+    <string name="onboarding_failed_to_save_settings">An error occurred while saving your settings. Please try again.</string>
 </resources>

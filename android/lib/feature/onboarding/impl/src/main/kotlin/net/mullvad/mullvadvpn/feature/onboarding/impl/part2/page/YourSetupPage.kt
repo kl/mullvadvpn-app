@@ -2,6 +2,7 @@
 
 package net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page
 
+import android.icu.text.ListFormatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,13 +15,33 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingTitleText
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.ContentBlocker
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.SectionNavigationCard
+import net.mullvad.mullvadvpn.lib.model.MultihopMode
 import net.mullvad.mullvadvpn.lib.ui.resource.R
 import net.mullvad.mullvadvpn.lib.ui.theme.AppTheme
 import net.mullvad.mullvadvpn.lib.ui.theme.Dimens
+
+@Preview(name = "Your setup")
+@Composable
+private fun PreviewYourSetupPage() {
+    AppTheme {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            YourSetupPage(
+                onInfoClick = {},
+                contentBlockers =
+                    setOf(ContentBlocker.Ads, ContentBlocker.Trackers, ContentBlocker.SocialMedia),
+                daitaEnabled = true,
+                multihopMode = MultihopMode.ALWAYS,
+            )
+        }
+    }
+}
 
 /** The settings shown on the summary page. Used to navigate back to the corresponding page. */
 enum class SetupSection {
@@ -34,10 +55,11 @@ enum class SetupSection {
 fun YourSetupPage(
     modifier: Modifier = Modifier,
     localNetworkSharing: String = "Disabled",
-    contentBlockers: String = "Ads, Trackers, Malware, Gambling, Adult content, Social media",
-    daita: String = "Enabled",
-    multihop: String = "Always",
+    contentBlockers: Set<ContentBlocker>,
+    daitaEnabled: Boolean,
+    multihopMode: MultihopMode,
     onSectionClick: (SetupSection) -> Unit = {},
+    onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
     Column(
         modifier =
@@ -59,30 +81,33 @@ fun YourSetupPage(
                 onClick = { onSectionClick(SetupSection.LocalNetworkSharing) },
             )
             SectionNavigationCard(
-                title = "Content blockers",
-                selection = contentBlockers,
+                title = stringResource(R.string.dns_content_blockers),
+                selection = contentBlockers.formatAsList(),
                 onClick = { onSectionClick(SetupSection.ContentBlockers) },
             )
             SectionNavigationCard(
                 title = stringResource(R.string.daita),
-                selection = daita,
+                selection =
+                    if (daitaEnabled) stringResource(R.string.enabled)
+                    else stringResource(R.string.disabled),
                 onClick = { onSectionClick(SetupSection.Daita) },
             )
             SectionNavigationCard(
                 title = stringResource(R.string.multihop),
-                selection = multihop,
+                selection =
+                    when (multihopMode) {
+                        MultihopMode.NEVER -> stringResource(R.string.never)
+                        MultihopMode.ALWAYS -> stringResource(R.string.always)
+                        MultihopMode.WHEN_NEEDED -> stringResource(R.string.when_needed)
+                    },
                 onClick = { onSectionClick(SetupSection.Multihop) },
             )
         }
     }
 }
 
-@Preview(name = "Your setup")
 @Composable
-private fun PreviewYourSetupPage() {
-    AppTheme {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            YourSetupPage()
-        }
-    }
+private fun Set<ContentBlocker>.formatAsList(): String {
+    return ListFormatter.getInstance(LocalLocale.current.platformLocale)
+        .format(map { stringResource(it.titleRes) })
 }
