@@ -1,5 +1,6 @@
 package net.mullvad.mullvadvpn.feature.onboarding.impl.part2
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,6 +39,8 @@ import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.BackIconType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingBottomBar
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingScaffold
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.navigation.OnboardingEditSettingNavKey
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.navigation.OnboardingEditSettingNavResult
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.ContentBlockersPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.DaitaPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.LocalNetworkingSharingPage
@@ -48,9 +51,12 @@ import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.YourSetupPage
 import net.mullvad.mullvadvpn.lib.common.compose.CollectSideEffectWithLifecycle
 import net.mullvad.mullvadvpn.lib.common.compose.dropUnlessResumed
 import net.mullvad.mullvadvpn.lib.common.compose.showSnackbarImmediately
+import net.mullvad.mullvadvpn.lib.common.util.then
 import net.mullvad.mullvadvpn.lib.model.MultihopMode
 import net.mullvad.mullvadvpn.lib.ui.component.CustomCarousel
 import net.mullvad.mullvadvpn.lib.ui.component.PageIndicator
+import net.mullvad.mullvadvpn.lib.ui.component.dialog.DiscardChangesConfirmedNavResult
+import net.mullvad.mullvadvpn.lib.ui.component.dialog.DiscardChangesNegativeConfirmNavKey
 import net.mullvad.mullvadvpn.lib.ui.designsystem.PrimaryButton
 import net.mullvad.mullvadvpn.lib.ui.designsystem.PrimaryOutlinedButton
 import net.mullvad.mullvadvpn.lib.ui.resource.R
@@ -72,6 +78,7 @@ private fun PreviewCustomizeSettingsScreen() {
             onContentBlockerClick = {},
             onDaitaEnabledChange = {},
             onSectionClick = {},
+            onLanSharingEnabledChange = {},
         )
     }
 }
@@ -88,6 +95,8 @@ fun CustomizeSettings(navigator: Navigator) {
         vm.onEditSettingResult(result)
     }
 
+    resultStore.consumeResult<DiscardChangesConfirmedNavResult> { navigator.goBack() }
+
     CollectSideEffectWithLifecycle(vm.uiSideEffect) {
         when (it) {
             CustomizeSettingsSideEffect.CloseScreen -> navigator.goBack()
@@ -100,14 +109,28 @@ fun CustomizeSettings(navigator: Navigator) {
         }
     }
 
+    val onBack = dropUnlessResumed {
+        navigator.navigate(
+            DiscardChangesNegativeConfirmNavKey(
+                text = resources.getString(R.string.onboarding_skip_warning),
+                confirmButtonText = resources.getString(R.string.skip_setup),
+                cancelButtonText = resources.getString(R.string.cancel),
+            ),
+        )
+    }
+
+    BackHandler(onBack = onBack)
+
     CustomizeSettingsScreen(
         state = state,
-        onDismissClick = dropUnlessResumed { navigator.goBack() },
-        onApplySettingsClick = dropUnlessResumed {
-            vm.onApplySettings()
-        },
+        onDismissClick = onBack,
+        onApplySettingsClick =
+            dropUnlessResumed {
+                vm.onApplySettings()
+            },
         onPrivacyPolicySelected = vm::onPrivacyPolicySelected,
         onDaitaEnabledChange = vm::onDaitaEnabledChange,
+        onLanSharingEnabledChange = vm::onLanSharingEnabledChange,
         onSelectMultihopMode = vm::onSelectMultihopMode,
         onContentBlockerClick = vm::onUpdateContentBlocker,
         onInfoClick =
@@ -121,6 +144,7 @@ fun CustomizeSettings(navigator: Navigator) {
                         section = section,
                         contentBlockers = state.contentBlockers,
                         daitaEnabled = state.diataEnabled,
+                        lanSharingEnabled = state.lanSharingEnabled,
                         multihopMode = state.multihopMode,
                     ),
                 )
@@ -136,12 +160,13 @@ fun CustomizeSettingsScreen(
     onSelectMultihopMode: (MultihopMode) -> Unit,
     onPrivacyPolicySelected: (PrivacyPolicy) -> Unit,
     onDaitaEnabledChange: (Boolean) -> Unit,
+    onLanSharingEnabledChange: (Boolean) -> Unit,
     onContentBlockerClick: (ContentBlocker) -> Unit,
     onInfoClick: (OnboardingInfoType) -> Unit,
     onSectionClick: (SetupSection) -> Unit,
 ) {
     val pages =
-        listOf(
+        listOfNotNull(
             @Composable {
                 PreferredSettingsPage(
                     privacyPolicy = state.privacyPolicy,
@@ -150,7 +175,10 @@ fun CustomizeSettingsScreen(
                 )
             },
             @Composable {
-                LocalNetworkingSharingPage()
+                LocalNetworkingSharingPage(
+                    enabled = state.lanSharingEnabled,
+                    onEnabledChange = onLanSharingEnabledChange,
+                )
             },
             @Composable {
                 ContentBlockersPage(
@@ -159,13 +187,14 @@ fun CustomizeSettingsScreen(
                     selectedBlockers = state.contentBlockers,
                 )
             },
-            @Composable {
-                DaitaPage(
-                    onInfoClick = onInfoClick,
-                    enabled = state.diataEnabled,
-                    onEnabledChange = onDaitaEnabledChange,
-                )
-            },
+            state.showDaitaPage then
+                @Composable {
+                    DaitaPage(
+                        onInfoClick = onInfoClick,
+                        enabled = state.diataEnabled,
+                        onEnabledChange = onDaitaEnabledChange,
+                    )
+                },
             @Composable {
                 MultihopPage(
                     selectedMode = state.multihopMode,

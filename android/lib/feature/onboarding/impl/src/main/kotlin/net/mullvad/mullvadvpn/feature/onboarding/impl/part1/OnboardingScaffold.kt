@@ -138,7 +138,7 @@ fun OnboardingInfoIcon() {
 fun OnboardingTitleText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineSmall,
+        style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = modifier,
@@ -149,7 +149,7 @@ fun OnboardingTitleText(text: String, modifier: Modifier = Modifier) {
 fun ColumnScope.OnboardingBodyText(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyLarge,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.align(Alignment.Start).then(modifier),
     )

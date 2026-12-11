@@ -673,4 +673,6 @@
     <string name="onboarding_local_network_sharing_info2">If you enable this setting, you’ll be able to do those things again.</string>
     <string name="onboarding_local_network_sharing_warning">This disables VPN protection on your Wi-Fi/local network. Avoid using it on public or untrusted networks.</string>
     <string name="onboarding_failed_to_save_settings">An error occurred while saving your settings. Please try again.</string>
+    <string name="onboarding_skip_warning">Skipping setup will discard all your selected settings and use default settings instead.</string>
+    <string name="skip_setup">Skip setup</string>
 </resources>

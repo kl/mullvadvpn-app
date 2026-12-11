@@ -35,12 +35,14 @@ private fun PreviewEditSettingScreen() {
             section = SetupSection.Multihop,
             contentBlockers = emptySet(),
             daitaEnabled = false,
+            lanSharingEnabled = false,
             multihopMode = MultihopMode.WHEN_NEEDED,
             onBackClick = {},
             onInfoClick = {},
             onSelectMultihopMode = {},
             onDaitaEnabledChange = {},
             onContentBlockerClick = {},
+            onLanSharingEnabledChange = {},
         )
     }
 }
@@ -49,6 +51,7 @@ private fun PreviewEditSettingScreen() {
 fun EditSetting(navigator: Navigator, navKey: OnboardingEditSettingNavKey) {
     var contentBlockers by remember { mutableStateOf(navKey.contentBlockers) }
     var daitaEnabled by remember { mutableStateOf(navKey.daitaEnabled) }
+    var lanSharingEnabled by remember { mutableStateOf(navKey.lanSharingEnabled) }
     var multihopMode by remember { mutableStateOf(navKey.multihopMode) }
 
     val goBackWithResult = {
@@ -56,6 +59,7 @@ fun EditSetting(navigator: Navigator, navKey: OnboardingEditSettingNavKey) {
             OnboardingEditSettingNavResult(
                 contentBlockers = contentBlockers,
                 daitaEnabled = daitaEnabled,
+                lanSharingEnabled = lanSharingEnabled,
                 multihopMode = multihopMode,
             ),
         )
@@ -69,6 +73,7 @@ fun EditSetting(navigator: Navigator, navKey: OnboardingEditSettingNavKey) {
         contentBlockers = contentBlockers,
         daitaEnabled = daitaEnabled,
         multihopMode = multihopMode,
+        lanSharingEnabled = lanSharingEnabled,
         onBackClick = dropUnlessResumed(block = goBackWithResult),
         onInfoClick =
             dropUnlessResumedWithResult { infoType ->
@@ -76,6 +81,7 @@ fun EditSetting(navigator: Navigator, navKey: OnboardingEditSettingNavKey) {
             },
         onSelectMultihopMode = { multihopMode = it },
         onDaitaEnabledChange = { daitaEnabled = it },
+        onLanSharingEnabledChange = { lanSharingEnabled = it },
         onContentBlockerClick = { blocker ->
             contentBlockers = contentBlockers.toggle(blocker)
         },
@@ -87,11 +93,13 @@ fun EditSettingScreen(
     section: SetupSection,
     contentBlockers: Set<ContentBlocker>,
     daitaEnabled: Boolean,
+    lanSharingEnabled: Boolean,
     multihopMode: MultihopMode,
     onBackClick: () -> Unit,
     onInfoClick: (OnboardingInfoType) -> Unit,
     onSelectMultihopMode: (MultihopMode) -> Unit,
     onDaitaEnabledChange: (Boolean) -> Unit,
+    onLanSharingEnabledChange: (Boolean) -> Unit,
     onContentBlockerClick: (ContentBlocker) -> Unit,
 ) {
     OnboardingScaffold(
@@ -102,7 +110,10 @@ fun EditSettingScreen(
         bottomBar = {},
     ) {
         when (section) {
-            SetupSection.LocalNetworkSharing -> LocalNetworkingSharingPage()
+            SetupSection.LocalNetworkSharing -> LocalNetworkingSharingPage(
+                enabled = lanSharingEnabled,
+                onEnabledChange = onLanSharingEnabledChange,
+            )
             SetupSection.ContentBlockers ->
                 ContentBlockersPage(
                     selectedBlockers = contentBlockers,

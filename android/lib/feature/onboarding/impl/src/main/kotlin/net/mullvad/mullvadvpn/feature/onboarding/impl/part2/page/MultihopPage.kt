@@ -2,8 +2,10 @@ package net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -54,8 +56,7 @@ fun MultihopPage(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = Dimens.screenTopMargin),
+                .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.mediumPadding),
     ) {
@@ -74,7 +75,6 @@ fun MultihopPage(
             icon = Icons.Outlined.Info,
             iconSize = Dimens.smallishIconSize,
             iconToTextPadding = Dimens.smallSpacer,
-            shiftIconDown = true,
         )
         Column(
             modifier = Modifier.selectableGroup(),

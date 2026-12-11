@@ -65,8 +65,7 @@ fun YourSetupPage(
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = Dimens.screenTopMargin),
+                .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.mediumPadding),
     ) {
@@ -74,39 +73,38 @@ fun YourSetupPage(
             text = "Your setup",
             modifier = Modifier.fillMaxWidth(),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.mediumPadding)) {
-            SectionNavigationCard(
-                title = stringResource(R.string.local_network_sharing),
-                selection = localNetworkSharing,
-                onClick = { onSectionClick(SetupSection.LocalNetworkSharing) },
-            )
-            SectionNavigationCard(
-                title = stringResource(R.string.dns_content_blockers),
-                selection = if (contentBlockers.isEmpty()) {
+        SectionNavigationCard(
+            title = stringResource(R.string.local_network_sharing),
+            selection = localNetworkSharing,
+            onClick = { onSectionClick(SetupSection.LocalNetworkSharing) },
+        )
+        SectionNavigationCard(
+            title = stringResource(R.string.dns_content_blockers),
+            selection =
+                if (contentBlockers.isEmpty()) {
                     stringResource(R.string.disabled)
                 } else {
                     contentBlockers.formatAsList()
                 },
-                onClick = { onSectionClick(SetupSection.ContentBlockers) },
-            )
-            SectionNavigationCard(
-                title = stringResource(R.string.daita),
-                selection =
-                    if (daitaEnabled) stringResource(R.string.enabled)
-                    else stringResource(R.string.disabled),
-                onClick = { onSectionClick(SetupSection.Daita) },
-            )
-            SectionNavigationCard(
-                title = stringResource(R.string.multihop),
-                selection =
-                    when (multihopMode) {
-                        MultihopMode.NEVER -> stringResource(R.string.never)
-                        MultihopMode.ALWAYS -> stringResource(R.string.always)
-                        MultihopMode.WHEN_NEEDED -> stringResource(R.string.when_needed)
-                    },
-                onClick = { onSectionClick(SetupSection.Multihop) },
-            )
-        }
+            onClick = { onSectionClick(SetupSection.ContentBlockers) },
+        )
+        SectionNavigationCard(
+            title = stringResource(R.string.daita),
+            selection =
+                if (daitaEnabled) stringResource(R.string.enabled)
+                else stringResource(R.string.disabled),
+            onClick = { onSectionClick(SetupSection.Daita) },
+        )
+        SectionNavigationCard(
+            title = stringResource(R.string.multihop),
+            selection =
+                when (multihopMode) {
+                    MultihopMode.NEVER -> stringResource(R.string.never)
+                    MultihopMode.ALWAYS -> stringResource(R.string.always)
+                    MultihopMode.WHEN_NEEDED -> stringResource(R.string.when_needed)
+                },
+            onClick = { onSectionClick(SetupSection.Multihop) },
+        )
     }
 }
 

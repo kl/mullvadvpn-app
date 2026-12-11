@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.navigation.OnboardingEditSettingNavResult
 import net.mullvad.mullvadvpn.lib.common.util.toggle
 import net.mullvad.mullvadvpn.lib.model.DefaultDnsOptions
 import net.mullvad.mullvadvpn.lib.model.MultihopMode
@@ -20,11 +21,24 @@ import net.mullvad.mullvadvpn.lib.repository.WireguardConstraintsRepository
 import net.mullvad.mullvadvpn.lib.ui.resource.R
 
 data class CustomizeSettingsUiState(
-    val privacyPolicy: PrivacyPolicy = PrivacyPolicy.BetterPrivacyLowerPerf,
-    val multihopMode: MultihopMode = MultihopMode.WHEN_NEEDED,
-    val contentBlockers: Set<ContentBlocker> = emptySet(),
+    val privacyPolicy: PrivacyPolicy = PrivacyPolicy.GoodPrivacyGoodPerf,
+    val multihopMode: MultihopMode = MultihopMode.ALWAYS,
     val diataEnabled: Boolean = false,
+    val showDaitaPage: Boolean = false,
+    val lanSharingEnabled: Boolean = false,
+    val contentBlockers: Set<ContentBlocker> = privacyPolicy.contentBlockers(),
 )
+
+private fun PrivacyPolicy.contentBlockers(): Set<ContentBlocker> =
+    when (this) {
+        PrivacyPolicy.GoodPrivacyGoodPerf ->
+            setOf(
+                ContentBlocker.Ads,
+                ContentBlocker.Trackers,
+                ContentBlocker.Malware,
+            )
+        PrivacyPolicy.BetterPrivacyLowerPerf -> ContentBlocker.entries.toSet()
+    }
 
 sealed interface CustomizeSettingsSideEffect {
     data object CloseScreen : CustomizeSettingsSideEffect
@@ -46,7 +60,13 @@ class CustomizeSettingsViewModel(
     val uiState = _uiState.asStateFlow()
 
     fun onPrivacyPolicySelected(policy: PrivacyPolicy) {
-        _uiState.update { it.copy(privacyPolicy = policy) }
+        _uiState.update {
+            it.copy(
+                privacyPolicy = policy,
+                showDaitaPage = policy == PrivacyPolicy.BetterPrivacyLowerPerf,
+                contentBlockers = policy.contentBlockers()
+            )
+        }
     }
 
     fun onSelectMultihopMode(mode: MultihopMode) {
@@ -55,6 +75,10 @@ class CustomizeSettingsViewModel(
 
     fun onDaitaEnabledChange(enabled: Boolean) {
         _uiState.update { it.copy(diataEnabled = enabled) }
+    }
+
+    fun onLanSharingEnabledChange(enabled: Boolean) {
+        _uiState.update { it.copy(lanSharingEnabled = enabled) }
     }
 
     fun onUpdateContentBlocker(blocker: ContentBlocker) {

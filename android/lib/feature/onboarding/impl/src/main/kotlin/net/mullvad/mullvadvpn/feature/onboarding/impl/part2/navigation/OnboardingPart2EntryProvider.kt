@@ -24,6 +24,7 @@ data class OnboardingEditSettingNavKey(
     val section: SetupSection,
     val contentBlockers: Set<ContentBlocker>,
     val daitaEnabled: Boolean,
+    val lanSharingEnabled: Boolean,
     val multihopMode: MultihopMode,
 ) : NavKey2
 
@@ -31,6 +32,7 @@ data class OnboardingEditSettingNavKey(
 data class OnboardingEditSettingNavResult(
     val contentBlockers: Set<ContentBlocker>,
     val daitaEnabled: Boolean,
+    val lanSharingEnabled: Boolean,
     val multihopMode: MultihopMode,
 ) : NavResult
 

@@ -56,7 +56,7 @@ class CustomizeSettingsViewModelTest {
 
         // Assert
         assertEquals(
-            CustomizeSettingsUiState(privacyPolicy = PrivacyPolicy.GoodPrivacyGoodPerf),
+            CustomizeSettingsUiState(),
             viewModel.uiState.value,
         )
     }
@@ -71,7 +71,7 @@ class CustomizeSettingsViewModelTest {
 
         // Assert
         assertEquals(
-            CustomizeSettingsUiState(multihopMode = MultihopMode.ALWAYS),
+            CustomizeSettingsUiState(multihopMode = MultihopMode.ALWAYS,),
             viewModel.uiState.value,
         )
     }
@@ -85,7 +85,7 @@ class CustomizeSettingsViewModelTest {
         viewModel.onDaitaEnabledChange(true)
 
         // Assert
-        assertEquals(CustomizeSettingsUiState(diataEnabled = true), viewModel.uiState.value)
+        assertEquals(CustomizeSettingsUiState(diataEnabled = true,), viewModel.uiState.value)
     }
 
     @Test
@@ -98,7 +98,7 @@ class CustomizeSettingsViewModelTest {
 
         // Assert
         assertEquals(
-            CustomizeSettingsUiState(contentBlockers = setOf(ContentBlocker.Ads)),
+            CustomizeSettingsUiState(contentBlockers = setOf(ContentBlocker.Ads),),
             viewModel.uiState.value,
         )
     }
