@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.OnboardingTitleText
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.ContentBlocker
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.SectionNavigationCard
@@ -33,9 +31,9 @@ private fun PreviewYourSetupPage() {
     AppTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             YourSetupPage(
-                onInfoClick = {},
                 contentBlockers =
                     setOf(ContentBlocker.Ads, ContentBlocker.Trackers, ContentBlocker.SocialMedia),
+                showDaitaPage = true,
                 daitaEnabled = true,
                 multihopMode = MultihopMode.ALWAYS,
             )
@@ -56,10 +54,10 @@ fun YourSetupPage(
     modifier: Modifier = Modifier,
     localNetworkSharing: String = "Disabled",
     contentBlockers: Set<ContentBlocker>,
+    showDaitaPage: Boolean,
     daitaEnabled: Boolean,
     multihopMode: MultihopMode,
     onSectionClick: (SetupSection) -> Unit = {},
-    onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
     Column(
         modifier =
@@ -88,13 +86,15 @@ fun YourSetupPage(
                 },
             onClick = { onSectionClick(SetupSection.ContentBlockers) },
         )
-        SectionNavigationCard(
-            title = stringResource(R.string.daita),
-            selection =
-                if (daitaEnabled) stringResource(R.string.enabled)
-                else stringResource(R.string.disabled),
-            onClick = { onSectionClick(SetupSection.Daita) },
-        )
+        if (showDaitaPage) {
+            SectionNavigationCard(
+                title = stringResource(R.string.daita),
+                selection =
+                    if (daitaEnabled) stringResource(R.string.enabled)
+                    else stringResource(R.string.disabled),
+                onClick = { onSectionClick(SetupSection.Daita) },
+            )
+        }
         SectionNavigationCard(
             title = stringResource(R.string.multihop),
             selection =

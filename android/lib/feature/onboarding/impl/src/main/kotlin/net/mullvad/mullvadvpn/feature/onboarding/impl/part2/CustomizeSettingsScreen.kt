@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.launch
 import net.mullvad.mullvadvpn.core.LocalResultStore
 import net.mullvad.mullvadvpn.core.Navigator
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingCompletePart2NavResult
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoNavKey
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part1.BackIconType
@@ -95,11 +96,14 @@ fun CustomizeSettings(navigator: Navigator) {
         vm.onEditSettingResult(result)
     }
 
-    resultStore.consumeResult<DiscardChangesConfirmedNavResult> { navigator.goBack() }
+    resultStore.consumeResult<DiscardChangesConfirmedNavResult> {
+        navigator.goBack(result = OnboardingCompletePart2NavResult)
+    }
 
     CollectSideEffectWithLifecycle(vm.uiSideEffect) {
         when (it) {
-            CustomizeSettingsSideEffect.CloseScreen -> navigator.goBack()
+            CustomizeSettingsSideEffect.CloseScreen ->
+                navigator.goBack(result = OnboardingCompletePart2NavResult)
             CustomizeSettingsSideEffect.ShowToast.FailedToApplySettings ->
                 launch {
                     snackbarHostState.showSnackbarImmediately(
@@ -204,8 +208,8 @@ fun CustomizeSettingsScreen(
             },
             @Composable {
                 YourSetupPage(
-                    onInfoClick = onInfoClick,
                     onSectionClick = onSectionClick,
+                    showDaitaPage = state.showDaitaPage,
                     contentBlockers = state.contentBlockers,
                     daitaEnabled = state.diataEnabled,
                     multihopMode = state.multihopMode,

@@ -17,6 +17,8 @@ import net.mullvad.mullvadvpn.core.NavResult
 
 @Parcelize data object OnboardingInitiatePart2NavResult : NavResult
 
+@Parcelize data object OnboardingCompletePart2NavResult : NavResult
+
 @Parcelize
 sealed interface OnboardingStep : Parcelable {
     data object AddTime : OnboardingStep

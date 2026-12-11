@@ -95,6 +95,7 @@ import net.mullvad.mullvadvpn.feature.location.api.SelectLocationNavKey
 import net.mullvad.mullvadvpn.feature.location.api.SelectLocationNavResult
 import net.mullvad.mullvadvpn.feature.multihop.api.MultihopNavKey
 import net.mullvad.mullvadvpn.feature.multihopmigration.api.MultihopMigrationNavKey
+import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingCompletePart2NavResult
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingConnectNavResult
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInitiatePart2NavKey
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInitiatePart2NavResult
@@ -195,12 +196,8 @@ private fun PreviewAccountScreen(
 @Composable
 fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilityScope) {
     val connectViewModel: ConnectViewModel = koinViewModel()
-
     val state by connectViewModel.uiState.collectAsStateWithLifecycle()
-
     val context = LocalContext.current
-
-    val snackbarHostState = remember { SnackbarHostState() }
 
     val createVpnProfile =
         rememberLauncherForActivityResult(CreateVpnProfile()) {
@@ -217,6 +214,9 @@ fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilitySco
     val openAccountPage = LocalUriHandler.current.createOpenAccountPageHook()
     val uriHandler = LocalUriHandler.current
     val resources = LocalResources.current
+    val resultStore = LocalResultStore.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
     CollectSideEffectWithLifecycle(
         connectViewModel.uiSideEffect,
         minActiveState = Lifecycle.State.RESUMED,
@@ -319,18 +319,21 @@ fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilitySco
         }
     }
 
-    LocalResultStore.current.consumeResult<SelectLocationNavResult> { result ->
+    resultStore.consumeResult<SelectLocationNavResult> { result ->
         if (result.connect) {
             connectViewModel.onConnectClick()
         }
     }
 
-    LocalResultStore.current.consumeResult<OnboardingConnectNavResult> {
+    resultStore.consumeResult<OnboardingConnectNavResult> {
         connectViewModel.onConnectClick()
     }
 
-    LocalResultStore.current.consumeResult< OnboardingInitiatePart2NavResult> {
+    resultStore.consumeResult<OnboardingInitiatePart2NavResult> {
         navigator.navigate(OnboardingPart2NavKey)
+    }
+
+    resultStore.consumeResult<OnboardingCompletePart2NavResult> {
     }
 
     CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides animatedVisibilityScope) {
