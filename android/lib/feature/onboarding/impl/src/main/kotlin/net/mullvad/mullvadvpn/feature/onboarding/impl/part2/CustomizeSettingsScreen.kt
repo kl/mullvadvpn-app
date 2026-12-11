@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.launch
+import net.mullvad.mullvadvpn.core.LocalResultStore
 import net.mullvad.mullvadvpn.core.Navigator
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoNavKey
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
@@ -42,6 +43,7 @@ import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.DaitaPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.LocalNetworkingSharingPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.MultihopPage
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.PreferredSettingsPage
+import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.SetupSection
 import net.mullvad.mullvadvpn.feature.onboarding.impl.part2.page.YourSetupPage
 import net.mullvad.mullvadvpn.lib.common.compose.CollectSideEffectWithLifecycle
 import net.mullvad.mullvadvpn.lib.common.compose.dropUnlessResumed
@@ -69,6 +71,7 @@ private fun PreviewCustomizeSettingsScreen() {
             onInfoClick = {},
             onContentBlockerClick = {},
             onDaitaEnabledChange = {},
+            onSectionClick = {},
         )
     }
 }
@@ -79,6 +82,11 @@ fun CustomizeSettings(navigator: Navigator) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
+    val resultStore = LocalResultStore.current
+
+    resultStore.consumeResult<OnboardingEditSettingNavResult> { result ->
+        vm.onEditSettingResult(result)
+    }
 
     CollectSideEffectWithLifecycle(vm.uiSideEffect) {
         when (it) {
@@ -106,6 +114,17 @@ fun CustomizeSettings(navigator: Navigator) {
             dropUnlessResumed { infoType ->
                 navigator.navigate(OnboardingInfoNavKey(infoType = infoType))
             },
+        onSectionClick =
+            dropUnlessResumed { section ->
+                navigator.navigate(
+                    OnboardingEditSettingNavKey(
+                        section = section,
+                        contentBlockers = state.contentBlockers,
+                        daitaEnabled = state.diataEnabled,
+                        multihopMode = state.multihopMode,
+                    ),
+                )
+            },
     )
 }
 
@@ -119,6 +138,7 @@ fun CustomizeSettingsScreen(
     onDaitaEnabledChange: (Boolean) -> Unit,
     onContentBlockerClick: (ContentBlocker) -> Unit,
     onInfoClick: (OnboardingInfoType) -> Unit,
+    onSectionClick: (SetupSection) -> Unit,
 ) {
     val pages =
         listOf(
@@ -148,6 +168,7 @@ fun CustomizeSettingsScreen(
             },
             @Composable {
                 MultihopPage(
+                    selectedMode = state.multihopMode,
                     onSelectMultihopMode = onSelectMultihopMode,
                     onInfoClick = onInfoClick,
                 )
@@ -155,6 +176,7 @@ fun CustomizeSettingsScreen(
             @Composable {
                 YourSetupPage(
                     onInfoClick = onInfoClick,
+                    onSectionClick = onSectionClick,
                     contentBlockers = state.contentBlockers,
                     daitaEnabled = state.diataEnabled,
                     multihopMode = state.multihopMode,

@@ -146,6 +146,7 @@ class CustomizeSettingsViewModelTest {
                 updateSlot.captured(DefaultDnsOptions()),
             )
         }
+
     @Test
     fun `when applying settings fails should show a failed to apply settings toast`() = runTest {
         // Arrange

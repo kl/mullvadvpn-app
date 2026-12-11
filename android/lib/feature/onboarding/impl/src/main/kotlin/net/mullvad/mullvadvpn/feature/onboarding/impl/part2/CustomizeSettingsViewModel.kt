@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.mullvad.mullvadvpn.feature.onboarding.api.OnboardingInfoType
+import net.mullvad.mullvadvpn.lib.common.util.toggle
 import net.mullvad.mullvadvpn.lib.model.DefaultDnsOptions
 import net.mullvad.mullvadvpn.lib.model.MultihopMode
 import net.mullvad.mullvadvpn.lib.repository.SettingsRepository
@@ -58,13 +59,18 @@ class CustomizeSettingsViewModel(
 
     fun onUpdateContentBlocker(blocker: ContentBlocker) {
         _uiState.update {
-            val updated =
-                if (it.contentBlockers.contains(blocker)) {
-                    it.contentBlockers - blocker
-                } else {
-                    it.contentBlockers + blocker
-                }
+            val updated = it.contentBlockers.toggle(blocker)
             it.copy(contentBlockers = updated)
+        }
+    }
+
+    fun onEditSettingResult(result: OnboardingEditSettingNavResult) {
+        _uiState.update {
+            it.copy(
+                contentBlockers = result.contentBlockers,
+                diataEnabled = result.daitaEnabled,
+                multihopMode = result.multihopMode,
+            )
         }
     }
 

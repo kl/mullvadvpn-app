@@ -82,7 +82,11 @@ fun YourSetupPage(
             )
             SectionNavigationCard(
                 title = stringResource(R.string.dns_content_blockers),
-                selection = contentBlockers.formatAsList(),
+                selection = if (contentBlockers.isEmpty()) {
+                    stringResource(R.string.disabled)
+                } else {
+                    contentBlockers.formatAsList()
+                },
                 onClick = { onSectionClick(SetupSection.ContentBlockers) },
             )
             SectionNavigationCard(

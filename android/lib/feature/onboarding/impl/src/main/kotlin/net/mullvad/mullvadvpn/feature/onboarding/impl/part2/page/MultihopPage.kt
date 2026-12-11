@@ -13,10 +13,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,6 +35,7 @@ private fun PreviewMultihopPageWhenNeeded() {
     AppTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             MultihopPage(
+                selectedMode = MultihopMode.WHEN_NEEDED,
                 onInfoClick = {},
                 onSelectMultihopMode = {},
             )
@@ -49,11 +46,10 @@ private fun PreviewMultihopPageWhenNeeded() {
 @Composable
 fun MultihopPage(
     modifier: Modifier = Modifier,
+    selectedMode: MultihopMode = MultihopMode.WHEN_NEEDED,
     onSelectMultihopMode: (MultihopMode) -> Unit,
     onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
-    var mode by rememberSaveable { mutableStateOf(MultihopMode.WHEN_NEEDED) }
-
     Column(
         modifier =
             modifier
@@ -87,21 +83,15 @@ fun MultihopPage(
             OneRowSettingsCard(
                 title = stringResource(R.string.always),
                 badge = "Better privacy",
-                selected = mode == MultihopMode.ALWAYS,
-                onClick = {
-                    mode = MultihopMode.ALWAYS
-                    onSelectMultihopMode(mode)
-                },
+                selected = selectedMode == MultihopMode.ALWAYS,
+                onClick = { onSelectMultihopMode(MultihopMode.ALWAYS) },
             )
             ExpandableSettingsCard(
                 title = stringResource(R.string.when_needed),
                 badge = "Better performance",
-                selected = mode == MultihopMode.WHEN_NEEDED,
+                selected = selectedMode == MultihopMode.WHEN_NEEDED,
                 onInfoClick = { onInfoClick(OnboardingInfoType.WhenNeededMultihop) },
-                onClick = {
-                    mode = MultihopMode.WHEN_NEEDED
-                    onSelectMultihopMode(mode)
-                },
+                onClick = { onSelectMultihopMode(MultihopMode.WHEN_NEEDED) },
             )
         }
     }
