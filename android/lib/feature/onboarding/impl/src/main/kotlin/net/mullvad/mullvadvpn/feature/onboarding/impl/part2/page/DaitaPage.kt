@@ -70,7 +70,6 @@ fun DaitaPage(
     modifier: Modifier = Modifier,
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit = {},
-    onLearnMoreClick: () -> Unit = {},
     onInfoClick: (OnboardingInfoType) -> Unit,
 ) {
     Column(
@@ -98,7 +97,7 @@ fun DaitaPage(
                 modifier = Modifier.align(Alignment.Start),
                 text = "Learn more about DAITA",
                 textDecoration = TextDecoration.Underline,
-                onClick = onLearnMoreClick,
+                onClick = { onInfoClick(OnboardingInfoType.Daita) }
             )
             FirstBaselineAlignedIconAndText(
                 modifier = Modifier.fillMaxWidth(),

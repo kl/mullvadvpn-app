@@ -44,4 +44,5 @@ enum class OnboardingInfoType: Parcelable {
     Gambling,
     AdultContent,
     SocialMedia,
+    Daita,
 }

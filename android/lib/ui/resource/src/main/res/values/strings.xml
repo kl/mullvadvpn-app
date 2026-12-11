@@ -675,4 +675,17 @@
     <string name="onboarding_failed_to_save_settings">An error occurred while saving your settings. Please try again.</string>
     <string name="onboarding_skip_warning">Skipping setup will discard all your selected settings and use default settings instead.</string>
     <string name="skip_setup">Skip setup</string>
+    <string name="onboarding_info_good_privacy_good_perf">Our recommended settings for most people.\n\nIncludes local network sharing, content blocking, multihop, and startup options.</string>
+    <string name="onboarding_info_better_privacy_lower_perf">Settings for people who, for example, spend time in authoritarian countries, engage in human rights issues, journalism, activism or are targeted by surveillance.\n\nIncludes local network sharing, multihop, content blocking, startup options and protection against: traffic analysis, accidental data leaks and online tracking.</string>
+    <string name="onboarding_info_when_needed_multihop">The app will only multihop if it can’t connect to your selected location. This can happen if the server in that location doesn’t support the features you’ve enabled. In that case, the app will automatically route your traffic through a server that support those features before reaching your selected location.</string>
+    <string name="onboarding_info_block_ads">Ads on websites and in apps will be blocked from loading. This might leave empty spaces or cause layout issues where ads normally appear.</string>
+    <string name="onboarding_info_block_trackers">Trackers will be blocked from contacting your device. Trackers collect data about your online activities and build profiles of you; what websites and apps you use, how you interact with them and what products you look at.</string>
+    <string name="onboarding_info_block_malware">Domains known to distribute malware will be blocked from contacting your device.\n\nWarning: The malware blocker is not an anti-virus and should not be treated as such, it’s just an extra layer of protection.</string>
+    <string name="onboarding_info_block_category">Blocks access to %1$s sites and apps. When trying to access them, you might get an error instead.</string>
+    <string name="onboarding_info_block_social_media_category">social media</string>
+    <string name="onboarding_info_block_adult_content_category">adult</string>
+    <string name="onboarding_info_block_gambling_category">gambling</string>
+    <string name="onboarding_info_daita">When you connect to the internet through a VPN your IP address is masked, and your traffic is encrypted and hidden from your internet service provider.\n\nWhen you visit a website your device and the site exchanges network packets. This means any malicious observer having access to your internet service provider can attempt to track the sites you visit or identify whom you communicate with.\n\nDAITA uses extra cover traffic to resist traffic analysis, resulting in increased data and energy usage.</string>
+    <string name="onboarding_info_daita_blog_post_link">For details, please see our blog post</string>
+    <string name="onboarding_info_daita_blog_post_url" translatable="false">https://mullvad.net/en/blog/introducing-defense-against-ai-guided-traffic-analysis-daita</string>
 </resources>

@@ -89,8 +89,8 @@ class CustomizeSettingsViewModelTest {
     }
 
     @Test
-    fun `when content blocker is selected should add it to the ui state`() = runTest {
-        // Arrange
+    fun `when a selected content blocker is clicked should remove it from the ui state`() = runTest {
+        // Arrange (ads, trackers and malware are selected by default)
         val viewModel = createViewModel()
 
         // Act
@@ -98,14 +98,16 @@ class CustomizeSettingsViewModelTest {
 
         // Assert
         assertEquals(
-            CustomizeSettingsUiState(contentBlockers = setOf(ContentBlocker.Ads),),
+            CustomizeSettingsUiState(
+                contentBlockers = setOf(ContentBlocker.Trackers, ContentBlocker.Malware),
+            ),
             viewModel.uiState.value,
         )
     }
 
     @Test
-    fun `when content blocker is selected twice should remove it from the ui state`() = runTest {
-        // Arrange
+    fun `when content blocker is selected twice should add it back to the ui state`() = runTest {
+        // Arrange (ads, trackers and malware are selected by default)
         val viewModel = createViewModel()
         viewModel.onUpdateContentBlocker(ContentBlocker.Ads)
 
@@ -142,7 +144,11 @@ class CustomizeSettingsViewModelTest {
             coVerify { mockWireguardConstraintsRepository.setMultihop(MultihopMode.ALWAYS) }
             coVerify { mockSettingsRepository.setDaitaEnabled(true) }
             assertEquals(
-                DefaultDnsOptions(blockAds = true, blockGambling = true),
+                DefaultDnsOptions(
+                    blockTrackers = true,
+                    blockMalware = true,
+                    blockGambling = true,
+                ),
                 updateSlot.captured(DefaultDnsOptions()),
             )
         }
