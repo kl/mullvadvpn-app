@@ -687,5 +687,7 @@
     <string name="onboarding_info_block_gambling_category">gambling</string>
     <string name="onboarding_info_daita">When you connect to the internet through a VPN your IP address is masked, and your traffic is encrypted and hidden from your internet service provider.\n\nWhen you visit a website your device and the site exchanges network packets. This means any malicious observer having access to your internet service provider can attempt to track the sites you visit or identify whom you communicate with.\n\nDAITA uses extra cover traffic to resist traffic analysis, resulting in increased data and energy usage.</string>
     <string name="onboarding_info_daita_blog_post_link">For details, please see our blog post</string>
-    <string name="onboarding_info_daita_blog_post_url" translatable="false">https://mullvad.net/en/blog/introducing-defense-against-ai-guided-traffic-analysis-daita</string>
+    <string name="onboarding_complete_notification_title">You’re all set</string>
+    <string name="onboarding_complete_notification_message">Visit our website to pick up other privacy-friendly habits and tools.</string>
+    <string name="learn_more_about_privacy">Learn more about privacy</string>
 </resources>

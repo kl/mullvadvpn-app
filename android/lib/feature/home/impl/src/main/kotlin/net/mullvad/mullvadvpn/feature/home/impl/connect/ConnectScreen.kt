@@ -43,6 +43,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -178,6 +179,8 @@ private fun PreviewAccountScreen(
             onManageAccountClick = {},
             onChangelogClick = {},
             onDismissChangelogClick = {},
+            onLearnMoreAboutPrivacyClick = {},
+            onDismissOnboardingCompleteClick = {},
             onSettingsClick = {},
             onAccountClick = {},
             onDismissNewDeviceClick = {},
@@ -216,6 +219,7 @@ fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilitySco
     val resources = LocalResources.current
     val resultStore = LocalResultStore.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     CollectSideEffectWithLifecycle(
         connectViewModel.uiSideEffect,
@@ -334,6 +338,7 @@ fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilitySco
     }
 
     resultStore.consumeResult<OnboardingCompletePart2NavResult> {
+        connectViewModel.showOnboardingCompleteNotification()
     }
 
     CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides animatedVisibilityScope) {
@@ -350,6 +355,18 @@ fun Connect(navigator: Navigator, animatedVisibilityScope: AnimatedVisibilitySco
             onChangelogClick =
                 dropUnlessResumed { navigator.navigate(ChangelogNavKey(isModal = true)) },
             onDismissChangelogClick = connectViewModel::dismissNewChangelogNotification,
+            onLearnMoreAboutPrivacyClick = {
+                uriHandler
+                    .safeOpenUri(resources.getString(R.string.learn_more_about_privacy_url))
+                    .onLeft {
+                        scope.launch {
+                            snackbarHostState.showSnackbarImmediately(
+                                message = resources.getString(R.string.error_occurred),
+                            )
+                        }
+                    }
+            },
+            onDismissOnboardingCompleteClick = connectViewModel::dismissOnboardingCompleteNotification,
             onSettingsClick =
                 dropUnlessResumed {
                     if (navigator.screenIsListDetailTargetWidth) {
@@ -396,6 +413,8 @@ fun ConnectScreen(
     onManageAccountClick: () -> Unit,
     onChangelogClick: () -> Unit,
     onDismissChangelogClick: () -> Unit,
+    onLearnMoreAboutPrivacyClick: () -> Unit,
+    onDismissOnboardingCompleteClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAccountClick: () -> Unit,
     onDismissNewDeviceClick: () -> Unit,
@@ -423,6 +442,8 @@ fun ConnectScreen(
                 onManageAccountClick = onManageAccountClick,
                 onChangelogClick = onChangelogClick,
                 onDismissChangelogClick = onDismissChangelogClick,
+                onLearnMoreAboutPrivacyClick = onLearnMoreAboutPrivacyClick,
+                onDismissOnboardingCompleteClick = onDismissOnboardingCompleteClick,
                 onDismissNewDeviceClick = onDismissNewDeviceClick,
                 onNavigateToFeature = onNavigateToFeature,
                 onClickShowWireguardPortSettings = onClickShowWireguardPortSettings,
@@ -485,6 +506,8 @@ private fun Content(
     onManageAccountClick: () -> Unit,
     onChangelogClick: () -> Unit,
     onDismissChangelogClick: () -> Unit,
+    onLearnMoreAboutPrivacyClick: () -> Unit,
+    onDismissOnboardingCompleteClick: () -> Unit,
     onDismissNewDeviceClick: () -> Unit,
     onNavigateToFeature: (FeatureIndicator) -> Unit,
     onClickShowWireguardPortSettings: () -> Unit,
@@ -547,6 +570,8 @@ private fun Content(
                 onClickDismissAndroid16UpgradeWarning = onClickDismissAndroid16UpgradeWarning,
                 onClickShowMultihopMigrationWizard = onClickShowMultihopMigrationWizard,
                 onClickDismissMigrateMultihopWarning = onClickDismissMigrateMultihopWarning,
+                onClickLearnMoreAboutPrivacy = onLearnMoreAboutPrivacyClick,
+                onClickDismissOnboardingComplete = onDismissOnboardingCompleteClick,
             )
             ConnectionCard(
                 state = state,

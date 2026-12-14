@@ -40,6 +40,7 @@ import net.mullvad.mullvadvpn.lib.repository.ChangelogRepository
 import net.mullvad.mullvadvpn.lib.repository.ConnectionProxy
 import net.mullvad.mullvadvpn.lib.repository.DeviceRepository
 import net.mullvad.mullvadvpn.lib.repository.NewDeviceRepository
+import net.mullvad.mullvadvpn.lib.repository.OnboardingCompleteRepository
 import net.mullvad.mullvadvpn.lib.repository.PaymentLogic
 import net.mullvad.mullvadvpn.lib.repository.RelayListRepository
 import net.mullvad.mullvadvpn.lib.usecase.ConnectionPathUseCase
@@ -70,6 +71,7 @@ class ConnectViewModel(
     isPlayBuild: Boolean,
     private val resolveAppListing: ResolveAppListingUseCase,
     multihopGuideMigrationHintUseCase: MultihopGuideMigrationHintUseCase,
+    private val onboardingCompleteRepository: OnboardingCompleteRepository,
 ) : ViewModel() {
     private val _uiSideEffect = Channel<UiSideEffect>()
     private var initiateOnboardingJob: Job? = null
@@ -256,6 +258,14 @@ class ConnectViewModel(
 
     fun dismissMultihopMigrationWarning() = viewModelScope.launch {
         userPreferencesRepository.setHasDismissedMultihopMigrationGuideBanner()
+    }
+
+    fun showOnboardingCompleteNotification() {
+        onboardingCompleteRepository.showOnboardingAllSetNotification()
+    }
+
+    fun dismissOnboardingCompleteNotification() {
+        onboardingCompleteRepository.dismissOnboardingAllSetNotification()
     }
 
     fun setHasShownNotificationPrompt() = viewModelScope.launch {

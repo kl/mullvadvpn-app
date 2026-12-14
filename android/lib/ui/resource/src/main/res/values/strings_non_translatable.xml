@@ -27,4 +27,6 @@
     <string name="formatted_size_mb" translatable="false">%.1fMB</string>
     <string name="formatted_size_kb" translatable="false">%.1fKB</string>
     <string name="formatted_size_b" translatable="false">%.1fB</string>
+    <string name="learn_more_about_privacy_url" translatable="false">https://mullvad.net/en/why-privacy-matters</string>
+    <string name="onboarding_info_daita_blog_post_url" translatable="false">https://mullvad.net/en/blog/introducing-defense-against-ai-guided-traffic-analysis-daita</string>
 </resources>

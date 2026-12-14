@@ -92,6 +92,7 @@ import net.mullvad.mullvadvpn.lib.repository.CustomVpnRepository
 import net.mullvad.mullvadvpn.lib.repository.EmptyPaymentUseCase
 import net.mullvad.mullvadvpn.lib.repository.MultihopMigrationRepository
 import net.mullvad.mullvadvpn.lib.repository.NewDeviceRepository
+import net.mullvad.mullvadvpn.lib.repository.OnboardingCompleteRepository
 import net.mullvad.mullvadvpn.lib.repository.PaymentLogic
 import net.mullvad.mullvadvpn.lib.repository.PlayPaymentLogic
 import net.mullvad.mullvadvpn.lib.repository.ProblemReportRepository
@@ -134,6 +135,7 @@ import net.mullvad.mullvadvpn.lib.usecase.inappnotification.InAppNotificationUse
 import net.mullvad.mullvadvpn.lib.usecase.inappnotification.MultihopMigrationNotificationUseCase
 import net.mullvad.mullvadvpn.lib.usecase.inappnotification.NewChangelogNotificationUseCase
 import net.mullvad.mullvadvpn.lib.usecase.inappnotification.NewDeviceNotificationUseCase
+import net.mullvad.mullvadvpn.lib.usecase.inappnotification.OnboardingAllSetNotificationUseCase
 import net.mullvad.mullvadvpn.lib.usecase.inappnotification.TunnelStateNotificationUseCase
 import net.mullvad.mullvadvpn.lib.usecase.inappnotification.VersionNotificationUseCase
 import net.mullvad.mullvadvpn.receiver.AutoStartVpnBootCompletedReceiver
@@ -205,6 +207,7 @@ val uiModule = module {
     single { WireguardConstraintsRepository(get()) }
     single { MultihopMigrationRepository(managementService = get()) }
     single { CustomVpnRepository(managementService = get()) }
+    single { OnboardingCompleteRepository() }
     single { AccountExpiryInAppNotificationUseCase(get()) } bind InAppNotificationUseCase::class
     single { TunnelStateNotificationUseCase(get(), get(), get()) } bind
         InAppNotificationUseCase::class
@@ -222,6 +225,11 @@ val uiModule = module {
             connectionProxy = get(),
             userPreferencesRepository = get(),
         )
+    } bind InAppNotificationUseCase::class
+    single {
+        OnboardingAllSetNotificationUseCase(
+        onboardingCompleteRepository = get()
+    )
     } bind InAppNotificationUseCase::class
 
     single { OutOfTimeUseCase(get(), get()) }
@@ -373,6 +381,7 @@ val uiModule = module {
             resolveAppListing = get(),
             connectionPath = get(),
             multihopGuideMigrationHintUseCase = get(),
+            onboardingCompleteRepository = get(),
         )
     }
     viewModel { params -> DeviceListViewModel(accountNumber = params.get(), get()) }
